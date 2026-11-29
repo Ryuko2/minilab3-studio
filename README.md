@@ -31,6 +31,7 @@ To play it **from the MiniLab 3 on an iPhone**:
 | Plugins | Install JavaScript instruments, effects and MIDI controller scripts. Built-in editor |
 | Recorder | Records the master output, exports WAV, sends takes back to the library as samples |
 | Monitor | Live, decoded MIDI monitor that names the MiniLab control each message came from |
+| Quest | The tutorial as a game: 14 levels in 5 worlds, from first notes to releasing a song. Goals tick off automatically from what you play on the MiniLab (even Hold, chord mode and the arp), with XP, ranks and level-ups |
 | Layouts | Detects phone or computer. Computer: larger controller and a Studio view with every control at once. Phone: essentials only, a Now screen with a big live display, quick switches and what each MiniLab control does; touch controls hidden until you tap the controller icon. Override in Settings |
 | Song | 8 drum patterns (A to H), bar by bar arrangement, recorded keyboard takes that keep their own sound, metronome, quantize, bounce to WAV |
 | Voice | Record your voice or vocals over your song, trim, pitch, reverse, Robot / Telephone / Lo-fi / Distortion / Echo / Cathedral / Choir effects, chop to pads, live voice effects |
