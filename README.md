@@ -1,0 +1,52 @@
+# MiniLab 3 Studio
+
+A browser workstation built around the **Arturia MiniLab 3**. It runs entirely on your computer: no install, no account, no server.
+
+**Open it:** https://ryuko2.github.io/minilab3-studio/ in Chrome or Edge, plug in the MiniLab 3, click **Start audio engine** and allow MIDI.
+
+You can also download `index.html` and open it straight from your disk.
+
+## What it does
+
+| Area | Features |
+|---|---|
+| Keys | 2-oscillator synth with filter, envelope, LFO, glide, 8 presets. Pitch strip, mod strip (vibrato) and key aftertouch (filter) |
+| Pads | 16 pads (banks A and B) with a built-in drum kit. Drop any audio file on a pad to load it. Level, tune, pan, choke groups |
+| Sequencer | 16 x 16 step grid with accents, swing, pattern length, live pad recording |
+| Arpeggiator | Up, down, up/down, random, as played, chord. Rates 1/4 to 1/32, octaves, gate, latch |
+| FX | Drive, delay, reverb (load your own impulse response), master tone, plugin inserts |
+| Library | Upload WAV, MP3, OGG, FLAC, M4A. Play any sample chromatically across the keys |
+| Mapping | Factory mappings for both the Arturia/User and DAW programs, plus MIDI Learn for any parameter or action |
+| Plugins | Install JavaScript instruments, effects and MIDI controller scripts. Built-in editor |
+| Recorder | Records the master output, exports WAV, sends takes back to the library as samples |
+| Monitor | Live, decoded MIDI monitor that names the MiniLab control each message came from |
+| Hardware sync | Optional: parameter names on the MiniLab 3 screen and pad colors (DAW program, SysEx) |
+
+Everything autosaves in the browser. Export a project file from Settings to back up samples, plugins, mappings and patterns.
+
+## MiniLab 3 controls
+
+| Control | Default action |
+|---|---|
+| Knobs 1 to 8 | Cutoff, resonance, filter env, vibrato, reverb mix, delay mix, drive, glide |
+| Faders 1 to 4 | Attack, decay, sustain, release |
+| Main encoder | Browse presets. Shift + turn: tempo |
+| Encoder click | Arpeggiator on/off. Shift + click: cycle key instrument |
+| Shift + Pads 4 to 8 | Sequencer record arm, stop, play, audio record, tap tempo |
+| Pads | Notes 36 to 51 on channel 10 |
+
+CC numbers: knobs 74, 71, 76, 77, 93, 18, 19, 16 and faders 82, 83, 85, 17 (Arturia/User program); knobs 86, 87, 89, 90, 110, 111, 116, 117 and faders 14, 15, 30, 31 (DAW program). Encoder CC 28/29, click CC 118/119.
+
+Computer keyboard: `A` to `;` play notes, `Z` / `X` change octave, `1` to `8` hit pads, space plays the sequencer.
+
+## Plugins
+
+A plugin is a `.js` file that calls `ML3.register({...})`. See [`plugins/example-plugins.js`](plugins/example-plugins.js) for an FM synth, a bitcrusher and a chord-pads controller, and the Guide tab in the app for the full API.
+
+Plugins run with full access to the page, so only install code you trust. Browsers cannot load VST, AU or AAX plugins; record their sound in your DAW and import the audio as a sample instead.
+
+## Notes
+
+- Needs Web MIDI: Chrome, Edge, Opera or other Chromium browsers. Firefox works with its Web MIDI permission enabled. Safari does not support Web MIDI.
+- Hardware sync uses community-documented SysEx messages, not an official Arturia spec, and may change with firmware updates.
+- Not affiliated with or endorsed by Arturia. MiniLab is a trademark of Arturia.
