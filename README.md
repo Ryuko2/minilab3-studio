@@ -12,10 +12,14 @@ You can also download `index.html` and open it straight from your disk.
 - **Step velocity** (graph editor) under the Sequencer: drag each drum step's level.
 - **Mixer**: a strip for drums, live keys, every take and every vocal, plus master, with volume, pan, mute, solo and meters.
 
+## Genre packs
+
+22 genres, each with a starter beat, tempo, swing, effects, drum tuning, three built-in synth sounds (no download) and a set of real instruments to download: Trap, Hip hop (boom bap), Lo-fi, R&B / Soul, Reggaeton, Regional mexicano, Cumbia, Salsa / Latin, Pop, House, Techno, Drum & Bass, EDM, Rock, Funk / Disco, Jazz, Cinematic, Ambient, Afrobeats, Video game, Country / Folk and Classical. Find them in Sounds, or as quick chips on the Now screen on your phone.
+
 ## Sounds, DAWs and offline
 
-- **Sounds**: download any of the 128 General MIDI instruments from the Fluid R3 (CC BY 3.0) or Musyng Kite (CC BY-SA 3.0) soundfonts, rendered by [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts). They are stored in the browser and work offline.
-- **DAWs**: pick the DAWs you use (13 listed, with official download links and MiniLab 3 setup steps) and export your song as a multi-track MIDI file, the current pattern as MIDI, or vocal tracks as WAV.
+- **Sounds**: download any of the 128 General MIDI instruments from the Fluid R3 (CC BY 3.0), Musyng Kite or FatBoy (both CC BY-SA 3.0) soundfonts, rendered by [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts). They are stored in the browser and work offline.
+- **DAWs**: pick the DAWs you use (30 listed, including phone and browser apps, with official download links and MiniLab 3 setup steps) and export your song as a multi-track MIDI file, the current pattern as MIDI, or vocal tracks as WAV.
 - **Plugins › Save all for offline** keeps every free Web Audio Module on the device.
 
 ## iPhone and iPad

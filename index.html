@@ -394,6 +394,22 @@ body.dev-phone .preset-bar strong{display:none}
 .daw .price{font-size:11.5px;color:var(--teal)}
 .daw ol{margin:0;padding-left:18px;color:#cfd3db;font-size:12.5px;line-height:1.5}
 .daw .sub{font-size:11px;color:var(--dim);font-weight:700;margin-top:2px}
+/* ---------- genre packs ---------- */
+input[type=search]{background:#0e1015;color:var(--text,#e8e9ec);border:1px solid var(--line2,#333);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;min-height:32px;-webkit-appearance:none;appearance:none}
+input[type=search]::placeholder{color:#6b7280}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.genre{background:#12151b;border:1px solid var(--line);border-left:4px solid var(--gc,var(--amber));border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.genre.cur{background:linear-gradient(135deg,#21180b,#12151b 60%);border-color:#4a3412;border-left-color:var(--gc)}
+.genre .gh{display:flex;gap:8px;align-items:baseline}
+.genre .gh b{flex:1;font-size:14.5px}
+.genre .gd{font-size:12px;color:var(--dim)}
+.genre .chips{display:flex;flex-wrap:wrap;gap:5px}
+.genre .chips button{padding:3px 8px;font-size:11.5px;min-height:26px}
+.genre .chips button.have{border-color:#2e6b48;color:#bdf0d2}
+.gfilter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.gfilter button{padding:4px 10px;font-size:12px;min-height:30px}
+.nowgenres{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.nowgenres button{flex:none;border-left:3px solid var(--gc)}
 /* ---------- quest ---------- */
 .qhero{display:grid;gap:7px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#2a1d0b,#14171e 65%);border:1px solid #4a3412;margin-bottom:12px}
 .qrank{font-size:22px;font-weight:800;letter-spacing:-.01em}
@@ -544,7 +560,7 @@ const HW_DAW={knobs:[86,87,89,90,110,111,116,117],faders:[14,15,30,31]};
 function defaultState(){const d={
   version:1,mappings:defaultMappings(),
   pads:KIT_NAMES.map((n,i)=>({name:n,sampleId:null,choke:(i===2||i===3)?1:0,color:PAD_COLORS[i]})),
-  pattern:null,patterns:null,curPat:0,song:{arr:[0,0,0,0],loop:true,click:true},tracks:[],hwView:'pads',wams:[],quest:{done:{},xp:0},daws:[],packs:[],sfLib:'FluidR3_GM',mix:{drums:{pan:0,mute:false,solo:false},keys:{pan:0,mute:false,solo:false}},
+  pattern:null,patterns:null,curPat:0,song:{arr:[0,0,0,0],loop:true,click:true},tracks:[],hwView:'pads',wams:[],quest:{done:{},xp:0},daws:[],packs:[],genre:'',sfLib:'FluidR3_GM',mix:{drums:{pan:0,mute:false,solo:false},keys:{pan:0,mute:false,solo:false}},
   keyMode:'synth',keySample:null,samplerRoot:60,samplerLoop:false,transpose:0,padBank:0,
   userPresets:{},presetName:'Init Saw',params:{},samples:{},
   hw:{profile:'user',padCh:9,padNotes:Array.from({length:16},(_,i)=>36+i),modCC:1,encCC:28,encShiftCC:29,encClickCC:118,shiftCC:27},
@@ -832,6 +848,128 @@ const PRESETS={
   'Glass Keys':{'syn.w1':'sine','syn.w2':'triangle','syn.semi':12,'syn.cents':3,'syn.mix':0.45,'syn.cutoff':8000,'syn.envAmt':0.1,'syn.attack':0.002,'syn.decay':1.2,'syn.sustain':0.2,'syn.release':1},
   'Wobble':{'syn.w1':'sawtooth','syn.w2':'square','syn.semi':-12,'syn.mix':0.5,'syn.cutoff':300,'syn.reso':8,'syn.envAmt':0.1,'syn.lfoFilt':0.7,'syn.lfoRate':3,'syn.sustain':1,'syn.release':0.2}
 };
+/* ============ genre packs ============ */
+// beat rows: pad index -> 16 steps. x = accent, o = normal, . = off
+// pads: 0 kick 1 snare 2 closed hat 3 open hat 4 clap 5 low tom 6 high tom 7 rim 8 crash 9 cowbell 10 shaker 11 zap 12 808 13 brush 14 blip 15 sweep
+const GENRES=[
+ {id:'trap',name:'Trap',bpm:140,color:'#ff5d6c',desc:'Booming 808s, rolling hats, dark bells.',fx:{revMix:.18,dlyMix:.12,drive:.15},pads:{12:-2,0:-1},
+  beat:{0:'x......x..x.....',12:'x......x..x.....',4:'........x.......',2:'xoooxoooxoooxoxo',3:'..............o.'},
+  presets:{'808 Glide':{w1:'sine',w2:'triangle',semi:-12,mix:.25,cut:900,res:1,env:.1,a:.002,d:1.2,s:.6,r:.4,gl:.12},'Dark Bell':{w1:'sine',w2:'triangle',semi:24,mix:.3,cut:6000,env:.05,a:.001,d:.9,s:0,r:.8},'Night Pad':{w1:'sawtooth',w2:'sawtooth',cents:15,mix:.5,cut:700,res:1,env:.2,a:1.2,d:1,s:.8,r:2.5,lf:.15,lr:.2}},
+  gm:['glockenspiel','choir_aahs','string_ensemble_1','flute','lead_8_bass__lead']},
+ {id:'boombap',name:'Hip hop (boom bap)',bpm:90,swing:.22,color:'#ffae42',desc:'Dusty drums, jazzy keys, upright bass.',fx:{revMix:.12,drive:.25,tone:9000},pads:{0:-2,1:-1},
+  beat:{0:'x.....x..x......',1:'....x.......x...',2:'o.o.o.o.o.o.o.oo',7:'.......o........'},
+  presets:{'Dusty Keys':{w1:'triangle',w2:'sine',semi:12,mix:.3,cut:2500,env:.2,a:.003,d:.8,s:.3,r:.5,vib:.04,lr:4},'Round Bass':{w1:'triangle',w2:'sine',semi:-12,mix:.5,cut:600,env:.25,a:.004,d:.5,s:.5,r:.2},'Soul Horn':{w1:'sawtooth',w2:'square',cents:6,mix:.4,cut:1200,res:1.5,env:.5,a:.04,d:.4,s:.6,r:.3}},
+  gm:['electric_piano_1','acoustic_bass','vibraphone','muted_trumpet','string_ensemble_1']},
+ {id:'lofi',name:'Lo-fi',bpm:78,swing:.3,color:'#c79cff',desc:'Lazy swing, warm Rhodes, soft brushes.',fx:{revMix:.25,dlyMix:.15,drive:.2,tone:6000},pads:{0:-3,13:-2},
+  beat:{0:'x......x..x.....',1:'....x.......x...',13:'o.o.o.o.o.o.o.o.',10:'..o...o...o...o.'},
+  presets:{'Tape Rhodes':{w1:'sine',w2:'triangle',semi:12,cents:4,mix:.35,cut:2000,env:.15,a:.004,d:1.4,s:.35,r:.9,vib:.08,lr:1.2},'Cozy Pad':{w1:'triangle',w2:'sawtooth',cents:9,mix:.35,cut:900,env:.1,a:.9,d:1.5,s:.8,r:2.2,lf:.1,lr:.3},'Mellow Pluck':{w1:'triangle',w2:'square',semi:12,mix:.2,cut:1400,res:2,env:.5,a:.002,d:.35,s:0,r:.4}},
+  gm:['electric_piano_2','electric_guitar_jazz','acoustic_bass','vibraphone','music_box']},
+ {id:'rnb',name:'R&B / Soul',bpm:72,swing:.12,color:'#ff7ab0',desc:'Smooth grooves, silky chords, breathy pads.',fx:{revMix:.28,dlyMix:.1},
+  beat:{0:'x..o....x.o.....',4:'....x.......x...',2:'o.oo.o.oo.o.o.oo',7:'...........o....'},
+  presets:{'Silk Keys':{w1:'sine',w2:'sine',semi:12,cents:3,mix:.4,cut:4000,env:.1,a:.005,d:1.6,s:.4,r:1.2,vib:.05,lr:5},'Velvet Pad':{w1:'sawtooth',w2:'triangle',cents:12,mix:.4,cut:1100,res:1,env:.15,a:.7,d:1.2,s:.85,r:2},'Smooth Sub':{w1:'sine',w2:'triangle',semi:-12,mix:.3,cut:500,env:.1,a:.01,d:.6,s:.8,r:.3,gl:.06}},
+  gm:['electric_piano_1','fretless_bass','string_ensemble_2','voice_oohs','alto_sax']},
+ {id:'reggaeton',name:'Reggaeton',bpm:92,color:'#ffd27a',desc:'Dembow rhythm, deep bass, nylon guitar.',fx:{revMix:.15,dlyMix:.1,drive:.1},pads:{0:-1},
+  beat:{0:'x...x...x...x...',1:'...o..o....o..o.',2:'o.o.o.o.o.o.o.o.',10:'.o.o.o.o.o.o.o.o'},
+  presets:{'Dembow Bass':{w1:'sine',w2:'square',semi:-12,mix:.2,cut:700,res:2,env:.3,a:.002,d:.4,s:.5,r:.15},'Perreo Lead':{w1:'sawtooth',w2:'square',semi:12,mix:.3,cut:2600,res:4,env:.3,a:.005,d:.3,s:.6,r:.25,gl:.05},'Tropical Pluck':{w1:'square',w2:'triangle',semi:12,mix:.3,cut:1800,res:3,env:.6,a:.001,d:.22,s:0,r:.3}},
+  gm:['synth_bass_1','acoustic_guitar_nylon','pad_2_warm','lead_2_sawtooth','marimba']},
+ {id:'regional',name:'Regional mexicano',bpm:105,color:'#3fd3c6',desc:'Banda and corridos: brass, tuba, accordion, requinto.',fx:{revMix:.14},
+  beat:{0:'x.......x.......',1:'....x.......x...',2:'..o...o...o...o.',8:'x...............'},
+  presets:{'Tuba Bass':{w1:'sawtooth',w2:'triangle',semi:-12,mix:.5,cut:500,res:1,env:.45,a:.02,d:.3,s:.6,r:.15},'Banda Brass':{w1:'sawtooth',w2:'sawtooth',cents:10,mix:.5,cut:900,res:1.5,env:.65,a:.05,d:.4,s:.65,r:.2,vib:.1,lr:5.5},'Requinto':{w1:'triangle',w2:'square',semi:12,mix:.25,cut:2400,res:2,env:.5,a:.001,d:.5,s:.1,r:.4}},
+  gm:['trumpet','trombone','tuba','accordion','acoustic_guitar_nylon','clarinet']},
+ {id:'cumbia',name:'Cumbia',bpm:95,color:'#ffb35c',desc:'Guacharaca shuffle, accordion, bouncing bass.',fx:{revMix:.12,dlyMix:.05},
+  beat:{0:'x.......x.......',10:'x.oox.oox.oox.oo',7:'....o.......o...',5:'......o.......o.'},
+  presets:{'Cumbia Bass':{w1:'triangle',w2:'square',semi:-12,mix:.3,cut:700,env:.3,a:.003,d:.35,s:.4,r:.15},'Acordeón':{w1:'square',w2:'sawtooth',cents:14,mix:.5,cut:2200,res:1,env:.15,a:.02,d:.3,s:.85,r:.15,vib:.08,lr:6},'Güiro Pluck':{w1:'square',w2:'triangle',semi:12,mix:.3,cut:1600,res:3,env:.6,a:.001,d:.18,s:0,r:.2}},
+  gm:['accordion','electric_bass_finger','acoustic_guitar_nylon','flute','marimba']},
+ {id:'salsa',name:'Salsa / Latin',bpm:100,color:'#ff8a3d',desc:'Clave, cowbell, montuno piano, brass.',fx:{revMix:.16},
+  beat:{7:'x..x...x..x.x...',9:'x...x...x...x...',0:'...o.......o....',6:'......o.o.....o.',5:'.......o......o.'},
+  presets:{'Montuno Piano':{w1:'triangle',w2:'sine',semi:12,mix:.35,cut:3500,env:.25,a:.002,d:.6,s:.2,r:.4},'Tumbao Bass':{w1:'triangle',w2:'sine',semi:-12,mix:.4,cut:700,env:.25,a:.004,d:.5,s:.5,r:.2},'Salsa Brass':{w1:'sawtooth',w2:'sawtooth',cents:8,mix:.5,cut:1300,res:1.5,env:.6,a:.03,d:.3,s:.6,r:.2}},
+  gm:['acoustic_grand_piano','trumpet','trombone','acoustic_bass','melodic_tom']},
+ {id:'pop',name:'Pop',bpm:118,color:'#5aa9ff',desc:'Clean beat, bright piano, wide synths.',fx:{revMix:.2,dlyMix:.12},
+  beat:{0:'x.....x.x.......',4:'....x.......x...',2:'o.o.o.o.o.o.o.o.',10:'oooooooooooooooo'},
+  presets:{'Pop Piano':{w1:'triangle',w2:'sawtooth',semi:12,mix:.2,cut:5000,env:.2,a:.002,d:.9,s:.3,r:.6},'Bright Saw':{w1:'sawtooth',w2:'sawtooth',cents:12,mix:.5,cut:4000,res:1,env:.2,a:.01,d:.4,s:.7,r:.4},'Pop Bass':{w1:'square',w2:'sine',semi:-12,mix:.4,cut:800,res:2,env:.35,a:.002,d:.3,s:.6,r:.15}},
+  gm:['acoustic_grand_piano','synth_strings_1','electric_bass_pick','pad_3_polysynth','acoustic_guitar_steel']},
+ {id:'house',name:'House',bpm:124,color:'#3fbf7f',desc:'Four on the floor, offbeat hats, organ stabs.',fx:{revMix:.15,dlyMix:.15},
+  beat:{0:'x...x...x...x...',4:'....x.......x...',3:'..o...o...o...o.',10:'.o.o.o.o.o.o.o.o'},
+  presets:{'House Organ':{w1:'square',w2:'sine',semi:12,mix:.4,cut:2500,res:2,env:.3,a:.002,d:.25,s:.3,r:.2},'Deep Bass':{w1:'sine',w2:'square',semi:-12,mix:.25,cut:400,res:3,env:.4,a:.002,d:.25,s:.3,r:.1},'Chord Stab':{w1:'sawtooth',w2:'square',cents:9,mix:.4,cut:1500,res:4,env:.55,a:.001,d:.2,s:0,r:.25}},
+  gm:['acoustic_grand_piano','synth_bass_2','pad_2_warm','string_ensemble_1','drawbar_organ']},
+ {id:'techno',name:'Techno',bpm:132,color:'#9ba3b4',desc:'Driving kick, hypnotic acid, metallic textures.',fx:{revMix:.18,dlyMix:.2,drive:.3},pads:{0:-2},
+  beat:{0:'x...x...x...x...',3:'..x...x...x...x.',7:'..o..o....o..o..',4:'....o.......o...',11:'...............o'},
+  presets:{'Acid Line':{w1:'sawtooth',w2:'square',mix:.2,cut:400,res:14,env:.7,a:.001,d:.2,s:.2,r:.1,gl:.06},'Rumble':{w1:'sine',w2:'sawtooth',semi:-12,mix:.15,cut:250,res:2,env:.2,a:.002,d:.3,s:.4,r:.2,lf:.2,lr:.5},'Hypno Stab':{w1:'square',w2:'square',semi:7,mix:.4,cut:1800,res:6,env:.6,a:.001,d:.15,s:0,r:.3}},
+  gm:['synth_bass_2','fx_8_scifi','pad_6_metallic','lead_2_sawtooth']},
+ {id:'dnb',name:'Drum & Bass',bpm:174,color:'#2fd0ff',desc:'Fast breaks, rolling sub, airy pads.',fx:{revMix:.2,dlyMix:.1,drive:.15},
+  beat:{0:'x.........x.....',1:'....x.......x...',2:'o.o.o.o.o.o.o.o.',7:'.......o.o......'},
+  presets:{'Reese':{w1:'sawtooth',w2:'sawtooth',semi:-12,cents:25,mix:.5,cut:600,res:3,env:.1,a:.01,d:.5,s:.9,r:.2,lf:.15,lr:.3},'Liquid Pad':{w1:'triangle',w2:'sawtooth',cents:10,mix:.3,cut:1600,env:.1,a:1,d:1.5,s:.8,r:2.5},'Neuro Lead':{w1:'square',w2:'sawtooth',semi:12,mix:.4,cut:2000,res:8,env:.4,a:.005,d:.2,s:.5,r:.2,lf:.35,lr:6}},
+  gm:['synth_bass_1','pad_7_halo','string_ensemble_1','electric_piano_2']},
+ {id:'edm',name:'EDM / Big room',bpm:128,color:'#ffe066',desc:'Festival kicks, supersaw leads, risers.',fx:{revMix:.22,dlyMix:.15,drive:.1},
+  beat:{0:'x...x...x...x...',4:'....x.......x...',3:'..o...o...o...o.',8:'x...............',15:'............o...'},
+  presets:{'Supersaw':{w1:'sawtooth',w2:'sawtooth',cents:22,mix:.5,cut:6000,res:1,env:.2,a:.01,d:.5,s:.8,r:.5},'Festival Pluck':{w1:'sawtooth',w2:'square',semi:12,mix:.35,cut:1200,res:5,env:.7,a:.001,d:.22,s:0,r:.35},'Big Bass':{w1:'sawtooth',w2:'square',semi:-12,mix:.4,cut:900,res:3,env:.4,a:.002,d:.3,s:.7,r:.15}},
+  gm:['lead_2_sawtooth','synth_brass_1','pad_3_polysynth','choir_aahs','synth_bass_2']},
+ {id:'rock',name:'Rock',bpm:120,color:'#e05555',desc:'Live kit feel, driven guitars, organ.',fx:{revMix:.16,drive:.35},
+  beat:{0:'x.....x.x.......',1:'....x.......x...',2:'o.o.o.o.o.o.o.o.',8:'x...............'},
+  presets:{'Driven Lead':{w1:'sawtooth',w2:'square',semi:7,mix:.35,cut:2800,res:3,env:.3,a:.005,d:.4,s:.8,r:.3,vib:.1,lr:5.5},'Rock Organ':{w1:'square',w2:'sine',semi:12,mix:.45,cut:3000,env:.1,a:.005,d:.2,s:.95,r:.1,vib:.12,lr:6.5},'Pick Bass':{w1:'sawtooth',w2:'square',semi:-12,mix:.3,cut:1100,res:2,env:.45,a:.002,d:.3,s:.5,r:.15}},
+  gm:['overdriven_guitar','distortion_guitar','electric_bass_pick','rock_organ','acoustic_grand_piano']},
+ {id:'funk',name:'Funk / Disco',bpm:112,color:'#ff9f1c',desc:'Tight groove, slap bass, clav, brass hits.',fx:{revMix:.12,dlyMix:.05},
+  beat:{0:'x...x...x...x...',1:'....x.......x...',3:'..o...o...o...o.',2:'o.o.o.o.o.o.o.o.',9:'......o.......o.'},
+  presets:{'Funky Clav':{w1:'square',w2:'sawtooth',semi:12,mix:.3,cut:1400,res:6,env:.7,a:.001,d:.18,s:.1,r:.12},'Slap Bass':{w1:'sawtooth',w2:'square',semi:-12,mix:.4,cut:900,res:5,env:.6,a:.001,d:.2,s:.3,r:.1},'Disco Strings':{w1:'sawtooth',w2:'sawtooth',cents:14,mix:.5,cut:3500,env:.2,a:.15,d:.6,s:.8,r:.6,vib:.08,lr:5}},
+  gm:['slap_bass_1','clavinet','electric_guitar_muted','brass_section','string_ensemble_1']},
+ {id:'jazz',name:'Jazz',bpm:120,swing:.5,color:'#d4a373',desc:'Swung ride, walking bass, piano and sax.',fx:{revMix:.22,tone:12000},
+  beat:{2:'o...o.o.o...o.o.',13:'o.o.o.o.o.o.o.o.',7:'....o.......o...',0:'........o.......'},
+  presets:{'Jazz Piano':{w1:'triangle',w2:'sine',semi:12,mix:.25,cut:3000,env:.2,a:.003,d:1,s:.3,r:.6},'Walking Bass':{w1:'triangle',w2:'sine',semi:-12,mix:.5,cut:700,env:.3,a:.004,d:.6,s:.3,r:.2},'Breathy Sax':{w1:'sawtooth',w2:'triangle',mix:.5,cut:1500,res:1.5,env:.35,a:.05,d:.4,s:.7,r:.25,vib:.15,lr:5}},
+  gm:['acoustic_grand_piano','acoustic_bass','tenor_sax','electric_guitar_jazz','vibraphone','muted_trumpet']},
+ {id:'cinematic',name:'Cinematic',bpm:80,color:'#7d8cff',desc:'Epic drums, strings, horns and choir.',fx:{revMix:.4,revSize:5,dlyMix:.08},pads:{5:-5,6:-3},
+  beat:{5:'x..o..x...x.o...',6:'....o.......o.o.',8:'x...............',12:'........x.......'},
+  presets:{'Epic Strings':{w1:'sawtooth',w2:'sawtooth',cents:12,mix:.5,cut:2200,env:.15,a:.6,d:1.2,s:.85,r:1.8,vib:.1,lr:5},'Horn Swell':{w1:'sawtooth',w2:'triangle',cents:6,mix:.45,cut:800,res:1,env:.5,a:.4,d:.8,s:.7,r:1},'Dark Drone':{w1:'sawtooth',w2:'square',semi:-12,cents:8,mix:.4,cut:350,res:3,env:.1,a:2,d:2,s:1,r:4,lf:.25,lr:.1}},
+  gm:['string_ensemble_1','french_horn','timpani','choir_aahs','orchestral_harp','cello']},
+ {id:'ambient',name:'Ambient',bpm:70,color:'#6fe3d0',desc:'Floating pads, sparkles, slow pulse.',fx:{revMix:.55,revSize:7,dlyMix:.3},
+  beat:{0:'x...........o...',10:'..o...o...o...o.',14:'o.....o.....o...',15:'...............o'},
+  presets:{'Halo Pad':{w1:'sine',w2:'triangle',semi:12,cents:6,mix:.4,cut:3000,env:.05,a:2.5,d:2,s:.9,r:5,lf:.1,lr:.1},'Glass Drops':{w1:'sine',w2:'sine',semi:19,mix:.3,cut:8000,env:.05,a:.001,d:1.5,s:0,r:2},'Drift':{w1:'triangle',w2:'sawtooth',cents:18,mix:.3,cut:900,env:.1,a:3,d:3,s:1,r:6,lf:.3,lr:.08,vib:.05}},
+  gm:['pad_7_halo','pad_1_new_age','fx_4_atmosphere','kalimba','fx_3_crystal']},
+ {id:'afro',name:'Afrobeats',bpm:105,color:'#52d273',desc:'Bouncing 3-3-2 kick, shakers, log drums.',fx:{revMix:.16,dlyMix:.12},
+  beat:{0:'x..x..x.x..x..x.',4:'....o.......o...',10:'o.oo.oo.o.oo.oo.',7:'...o......o.....'},
+  presets:{'Log Drum':{w1:'sine',w2:'triangle',semi:-12,mix:.3,cut:900,res:6,env:.6,a:.001,d:.3,s:0,r:.25,gl:.03},'Highlife Guitar':{w1:'triangle',w2:'square',semi:12,mix:.25,cut:2600,res:2,env:.45,a:.001,d:.3,s:.1,r:.3},'Warm Lead':{w1:'square',w2:'triangle',semi:12,mix:.4,cut:2200,res:1.5,env:.2,a:.01,d:.4,s:.7,r:.3,vib:.08,lr:5}},
+  gm:['kalimba','marimba','electric_guitar_clean','synth_bass_1','steel_drums']},
+ {id:'chip',name:'Video game',bpm:140,color:'#a0e85b',desc:'8-bit squares, blips and arpeggios.',fx:{revMix:.05,tone:12000},
+  beat:{0:'x...x...x...x...',1:'....x.......x...',14:'o.o.o.o.o.o.o.o.',11:'.......o.......o'},
+  presets:{'Square Hero':{w1:'square',w2:'square',semi:12,mix:.2,cut:12000,env:0,a:.001,d:.1,s:.8,r:.05,vib:.1,lr:7},'Chip Bass':{w1:'triangle',w2:'triangle',semi:-12,mix:.3,cut:12000,env:0,a:.001,d:.1,s:.9,r:.05},'Coin Blip':{w1:'square',w2:'square',semi:12,mix:.5,cut:12000,env:0,a:.001,d:.12,s:0,r:.05}},
+  gm:['lead_1_square','lead_3_calliope','synth_drum','ocarina']},
+ {id:'country',name:'Country / Folk',bpm:100,color:'#c9a26b',desc:'Train beat, acoustic guitar, banjo, fiddle.',fx:{revMix:.18},
+  beat:{0:'x.......x.......',1:'....x.......x...',2:'o.o.o.o.o.o.o.o.',13:'.o.o.o.o.o.o.o.o'},
+  presets:{'Twang':{w1:'triangle',w2:'square',semi:12,mix:.2,cut:3000,res:2,env:.5,a:.001,d:.4,s:.1,r:.3},'Fiddle':{w1:'sawtooth',w2:'sawtooth',cents:4,mix:.4,cut:2500,res:1,env:.2,a:.06,d:.3,s:.8,r:.2,vib:.18,lr:5.5},'Upright':{w1:'triangle',w2:'sine',semi:-12,mix:.5,cut:600,env:.3,a:.004,d:.5,s:.3,r:.2}},
+  gm:['acoustic_guitar_steel','banjo','fiddle','harmonica','acoustic_bass']},
+ {id:'classical',name:'Classical / Piano',bpm:90,color:'#e8e0c8',desc:'Piano, strings and woodwinds, no drums.',fx:{revMix:.35,revSize:4},
+  beat:{5:'x...............'},
+  presets:{'Concert Keys':{w1:'triangle',w2:'sine',semi:12,mix:.3,cut:5000,env:.15,a:.002,d:1.8,s:.25,r:1.2},'Chamber Strings':{w1:'sawtooth',w2:'sawtooth',cents:8,mix:.5,cut:2600,env:.1,a:.35,d:1,s:.85,r:1.2,vib:.12,lr:5.5},'Flute Air':{w1:'sine',w2:'triangle',semi:12,mix:.2,cut:4000,env:.1,a:.08,d:.3,s:.8,r:.3,vib:.1,lr:5}},
+  gm:['acoustic_grand_piano','violin','cello','flute','harpsichord']}
+];
+const PKEY={w1:'syn.w1',w2:'syn.w2',semi:'syn.semi',cents:'syn.cents',mix:'syn.mix',cut:'syn.cutoff',res:'syn.reso',env:'syn.envAmt',a:'syn.attack',d:'syn.decay',s:'syn.sustain',r:'syn.release',vib:'syn.vib',lr:'syn.lfoRate',lf:'syn.lfoFilt',gl:'syn.glide'};
+const PRESET_GROUP={};Object.keys(PRESETS).forEach(n=>PRESET_GROUP[n]='Classic');
+GENRES.forEach(g=>{g.presetNames=[];for(const [n,v] of Object.entries(g.presets)){const full=g.name+' · '+n,o={};for(const [k,x] of Object.entries(v))o[PKEY[k]]=x;PRESETS[full]=o;PRESET_GROUP[full]=g.name;g.presetNames.push(full);}});
+function genreBeat(g){const p=emptyPattern();for(const [r,str] of Object.entries(g.beat))for(let i=0;i<16;i++){const c=str[i];if(c==='x')p[r][i]=2;else if(c==='o')p[r][i]=1;}return p;}
+function gmHave(name){return Object.keys(SF_LIBS).some(sf=>!!instruments[gmKey(sf,name)]);}
+function gmHaveKey(name){const pref=[S.sfLib,...Object.keys(SF_LIBS)];for(const sf of pref)if(instruments[gmKey(sf,name)])return gmKey(sf,name);return null;}
+function applyGenre(g,play){const fxk={revMix:'fx.revMix',revSize:'fx.revSize',dlyMix:'fx.dlyMix',drive:'fx.drive',tone:'fx.tone'};
+  setParam('bpm',g.bpm,{silent:true});setParam('seq.swing',g.swing||0,{silent:true});setParam('seq.len',16,{silent:true});
+  const fx=Object.assign({revMix:.15,revSize:2.5,dlyMix:0,drive:0,tone:20000},g.fx||{});for(const [k,v] of Object.entries(fx))setParam(fxk[k],v,{silent:true});
+  setParam('fx.dlyTime',clamp(60/g.bpm*0.75,0.05,1.5),{silent:true});
+  for(let i=0;i<16;i++)setParam(`pad.${i}.pitch`,(g.pads&&g.pads[i])||0,{silent:true});
+  let idx=S.patterns.findIndex(p=>p.every(r=>r.every(v=>!v)));if(idx<0)idx=S.curPat;S.patterns[idx]=genreBeat(g);setPattern(idx);
+  loadPreset(g.presetNames[0]);const k=g.gm.map(gmHaveKey).find(Boolean);setKeyMode(k||'synth');
+  S.genre=g.id;scheduleSave();QE('genre',g.id);
+  if(play&&!Seq.playing)Seq.start('pattern');
+  toast(`${g.name}: ${g.bpm} BPM, beat in pattern ${'ABCDEFGH'[idx]}, ${g.presetNames.length} synth sounds${k?'':' (download its instruments in Sounds)'}`);
+  $$('.genre').forEach(c=>c.classList.toggle('cur',c.dataset.g===g.id));}
+let genreFilter='';
+function genreCard(){const wrap=el('div',{class:'card'});const q=el('input',{type:'search',placeholder:'Search genres',value:genreFilter,'aria-label':'Search genres',style:'max-width:220px'});
+  const grid=el('div',{class:'ggrid'});const draw=()=>{grid.innerHTML='';const f=genreFilter.toLowerCase();GENRES.filter(g=>!f||(g.name+' '+g.desc).toLowerCase().includes(f)).forEach(g=>{
+    const need=g.gm.filter(n=>!instruments[gmKey(S.sfLib,n)]);
+    grid.append(el('div',{class:'genre'+(S.genre===g.id?' cur':''),'data-g':g.id,style:`--gc:${g.color}`},
+      el('div',{class:'gh'},el('b',{},g.name),el('span',{class:'tag'},g.bpm+' BPM'+(g.swing?' · swing':''))),el('div',{class:'gd'},g.desc),
+      el('div',{class:'sub muted small'},'Built-in synth sounds (no download)'),el('div',{class:'chips'},g.presetNames.map(n=>el('button',{class:S.presetName===n&&S.keyMode==='synth'?'on':'',onclick:()=>{setKeyMode('synth');loadPreset(n);draw();}},n.split(' · ')[1]))),
+      el('div',{class:'sub muted small'},'Real instruments'),el('div',{class:'chips'},g.gm.map(n=>{const k=gmHaveKey(n);return el('button',{class:k?'have'+(S.keyMode===k?' on':''):'',title:k?'Play on keys':'Not downloaded yet',onclick:async(ev)=>{if(k){setKeyMode(k);draw();return;}ev.target.textContent='…';try{await gmDownload(S.sfLib,n);toast(prettyGM(n)+' downloaded');}catch(e){toast('Download failed: '+e.message);}draw();storageLine();}},(k?'✓ ':'⤓ ')+prettyGM(n));})),
+      el('div',{class:'row'},el('button',{class:'on',onclick:()=>applyGenre(g,true)},'▶ Load and play'),el('button',{onclick:()=>applyGenre(g,false)},'Load'),
+        need.length?el('button',{onclick:()=>gmDownloadMany(need,g.name)},`⤓ Get all ${need.length} (~${Math.round(need.length*2.6)} MB)`):el('span',{class:'muted small'},'✓ Instruments ready'))));});};
+  q.oninput=()=>{genreFilter=q.value;draw();};draw();
+  wrap.append(el('h3',{},'Genre packs'),el('div',{class:'gfilter'},q,el('span',{class:'muted small'},`${GENRES.length} genres. Load sets the tempo, swing, effects, drum tuning, a starter beat in a free pattern slot and the first sound. Built-in sounds work right away, even offline; real instruments are about 2.6 MB each from the library chosen below.`)),grid);return wrap;}
 function presetNames(){return Object.keys(PRESETS).concat(Object.keys(S.userPresets).map(n=>'★ '+n));}
 function loadPreset(name){let vals=PRESETS[name];if(!vals&&name.startsWith('★ '))vals=S.userPresets[name.slice(2)];if(!vals)return;
   Object.values(P).filter(p=>p.group==='syn').forEach(p=>setParam(p.id,p.def,{silent:true,noSave:true}));
@@ -1094,7 +1232,7 @@ function selectTab(id,scroll){const b=$(`#tabs button[data-tab="${id}"]`);if(!b)
 function buildTabs(){const nav=$('#tabs'),main=$('#panels');TABS.forEach(([id,label],i)=>{const b=el('button',{class:i?'':'on','data-tab':id,onclick:()=>selectTab(id,true)});b.innerHTML=`<svg class="i" viewBox="0 0 24 24"><path d="${TAB_ICONS[id]}"/></svg>`;b.append(el('span',{},label));nav.append(b);main.append(el('div',{class:'panel'+(i?'':' on'),id:'pn-'+id}));});
   const mb=el('button',{id:'moreTab','data-tab':'more',onclick:()=>document.body.classList.toggle('navmore')});mb.innerHTML=`<svg class="i" viewBox="0 0 24 24"><path d="${TAB_ICONS.more}"/></svg>`;mb.append(el('span',{},'More'));nav.append(mb);}
 function renderAll(){renderMixer();renderSounds();renderDaws();renderQuest();renderNow();renderStudio();renderSong();renderVoice();renderSynth();renderPadsPanel();renderSeq();renderArp();renderFX();renderLibrary();renderMappings();renderPlugins();renderTakes();renderMonitorPanel();renderSettings();renderGuide();buildHw();setTimeout(drawViz,30);refreshKeyModeSel();setPadBank(S.padBank||0);setTranspose(S.transpose||0);refreshTransportUI();markMapped();idleDisplay();}
-function renderPresetSel(){$$('.presetSel').forEach(s=>{s.innerHTML='';presetNames().forEach(n=>s.append(el('option',{value:n},n)));s.value=S.presetName;});}
+function renderPresetSel(){$$('.presetSel').forEach(s=>{s.innerHTML='';const groups=new Map();presetNames().forEach(n=>{const g=n.startsWith('★ ')?'My presets':(PRESET_GROUP[n]||'Classic');if(!groups.has(g))groups.set(g,el('optgroup',{label:g}));groups.get(g).append(el('option',{value:n},PRESET_GROUP[n]&&PRESET_GROUP[n]!=='Classic'?n.split(' · ')[1]:n));});for(const og of groups.values())s.append(og);s.value=S.presetName;});}
 function renderSynth(){const pn=$('#pn-synth');pn.innerHTML='';
   const sel=el('select',{class:'presetSel','aria-label':'Synth preset',onchange:e=>loadPreset(e.target.value)});
   pn.append(el('div',{class:'preset-bar'},el('strong',{},'Preset'),sel,el('button',{'data-param':'act:presetPrev',onclick:()=>stepPreset(-1)},'◀'),el('button',{'data-param':'act:presetNext',onclick:()=>stepPreset(1)},'▶'),el('button',{onclick:saveUserPreset},'Save as…'),
@@ -1154,6 +1292,7 @@ function renderNow(){const pn=$('#pn-now');if(!pn)return;pn.innerHTML='';
       el('button',{id:'nowArp',onclick:()=>ACTIONS['act:arpToggle'][1]()},'Arp'),el('button',{id:'nowLatch',onclick:()=>ACTIONS['act:arpLatch'][1]()},'Latch'),
       el('button',{onclick:()=>setTranspose(S.transpose-12)},'Oct −'),el('button',{onclick:()=>setTranspose(S.transpose+12)},'Oct +'),
       el('button',{onclick:()=>setPattern((S.curPat+7)%8)},'◀ Pattern'),el('button',{onclick:()=>setPattern((S.curPat+1)%8)},'Pattern ▶'))),
+    el('div',{class:'nowsec'},el('div',{class:'row',style:'justify-content:space-between'},el('h3',{},'Genres'),el('button',{style:'padding:3px 10px;font-size:12px;min-height:28px',onclick:()=>selectTab('sounds',true)},'All sounds ›')),el('div',{class:'nowgenres'},GENRES.map(g=>el('button',{style:`--gc:${g.color}`,class:S.genre===g.id?'on':'',onclick:()=>{applyGenre(g,false);renderNow();}},g.name)))),
     el('div',{class:'nowsec'},el('h3',{},'Your MiniLab controls'),el('div',{class:'nowrows',id:'nowRows'})));
   renderPresetSel();refreshKeyModeSel();renderNowRows();updateNowStat();updateQuestHud();}
 function renderNowRows(){const h=$('#nowRows');if(!h)return;h.innerHTML='';const c=hwCCs();
@@ -1296,7 +1435,7 @@ function renderGuide(){$('#pn-guide').innerHTML=`<div class="guide grid">
 <li><b>Shift + Pads 4–8</b>: seq record arm, stop, play, audio record, tap tempo.</li>
 <li><b>Making a song:</b> build drum patterns A to H in Sequencer, lay them out bar by bar in Song, press <b>Record take</b> and play the keys, repeat with other sounds, then <b>Bounce to WAV</b>.</li>
 <li><b>FL-style tools:</b> Song › Piano roll on any take (draw, chord stamps, scales, quantize, humanize, strum, legato, chop), per-step velocity under the Sequencer, and a Mixer with volume, pan, mute, solo and meters.</li>
-<li><b>Sounds and DAWs:</b> download General MIDI instrument packs in Sounds (they stay offline), and pick your DAWs in DAWs to get setup steps and export your song as MIDI.</li>
+<li><b>Sounds and DAWs:</b> pick a genre pack in Sounds (or on the Now screen) to load a starter beat, tempo and matching sounds; download General MIDI instruments from three free libraries (they stay offline), and pick your DAWs in DAWs to get setup steps and export your song as MIDI.</li>
 <li><b>Quest:</b> the Quest tab turns this guide into 14 levels across 5 worlds. Goals tick off automatically as you play the MiniLab, earning XP and ranks from Rookie to Headliner.</li>
 <li><b>Your voice:</b> the Voice tab records you, lets you trim, pitch, reverse and add Robot, Telephone, Lo-fi, Echo, Cathedral or Choir effects, chops it across the pads, or records vocals straight onto your song.</li>
 <li><b>Free plugins:</b> Plugins › Browse free plugin library installs open-source Web Audio Module synths and effects. Instruments appear in Keys play, effects in FX inserts; press Open for their own panels.</li>
@@ -1509,7 +1648,7 @@ function mixMeterLoop(){if(mixMeterLoop.on)return;mixMeterLoop.on=true;const buf
 
 /* ============ Sound packs (General MIDI) ============ */
 const SF_BASE='https://gleitz.github.io/midi-js-soundfonts/';
-const SF_LIBS={FluidR3_GM:{name:'Fluid R3',size:'~330 MB for all 128',lic:'CC BY 3.0',licUrl:'https://creativecommons.org/licenses/by/3.0/'},MusyngKite:{name:'Musyng Kite',size:'~300 MB for all 128, richer sound',lic:'CC BY-SA 3.0',licUrl:'https://creativecommons.org/licenses/by-sa/3.0/'}};
+const SF_LIBS={FluidR3_GM:{name:'Fluid R3',size:'~330 MB for all 128',lic:'CC BY 3.0',licUrl:'https://creativecommons.org/licenses/by/3.0/'},MusyngKite:{name:'Musyng Kite',size:'~300 MB for all 128, richer sound',lic:'CC BY-SA 3.0',licUrl:'https://creativecommons.org/licenses/by-sa/3.0/'},FatBoy:{name:'FatBoy',size:'~320 MB for all 128, punchy and bright',lic:'CC BY-SA 3.0',licUrl:'https://creativecommons.org/licenses/by-sa/3.0/'}};
 const GM_FAM=['Piano','Chromatic percussion','Organ','Guitar','Bass','Strings','Ensemble','Brass','Reed','Pipe','Synth lead','Synth pad','Synth effects','Ethnic','Percussive','Sound effects'];
 let gmNames=null,gmBusy=false,gmStop=false;
 const prettyGM=n=>{const s2=n.replace(/_/g,' ');return s2.charAt(0).toUpperCase()+s2.slice(1);};
@@ -1547,7 +1686,8 @@ async function gmDownloadMany(list,label){if(gmBusy){gmStop=true;return;}gmBusy=
 async function storageLine(){const h=$('#storeLine');if(!h||!navigator.storage||!navigator.storage.estimate)return;try{const e=await navigator.storage.estimate();h.textContent=`Storage used: ${(e.usage/1048576).toFixed(0)} MB of about ${(e.quota/1073741824).toFixed(1)} GB available to this app.`;}catch(e){}}
 function renderSounds(){const pn=$('#pn-sounds');if(!pn)return;pn.innerHTML='';const lib=SF_LIBS[S.sfLib];
   const sfSel=el('select',{'aria-label':'Sound library'},Object.entries(SF_LIBS).map(([k,v])=>el('option',{value:k},v.name)));sfSel.value=S.sfLib;sfSel.onchange=()=>{S.sfLib=sfSel.value;scheduleSave();renderSounds();};
-  pn.append(el('div',{class:'card'},el('h3',{},'Sound packs'),
+  pn.append(genreCard());
+  pn.append(el('div',{class:'card',style:'margin-top:12px'},el('h3',{},'Sound packs'),
     el('div',{class:'row'},el('label',{class:'muted small'},'Library'),sfSel,
       el('button',{class:gmBusy?'rec on':'on',onclick:async()=>{try{const n=await gmNamesLoad();gmDownloadMany(n,'All instruments');renderSounds();}catch(e){toast('Could not reach the sound library: '+e.message);}}},gmBusy?'■ Stop':`⤓ Download all 128 (${lib.size})`),
       el('span',{class:'muted small',id:'gmStatus'},gmBusy?'Downloading…':'')),
@@ -1576,7 +1716,24 @@ const DAWS=[
  {id:'sonar',name:'Cakewalk Sonar',price:'Free tier with a BandLab account',os:'Windows',url:'https://www.bandlab.com/products/cakewalk',setup:['Preferences › MIDI › Devices: tick MiniLab 3 MIDI input and output.','For transport, set MCU in MIDI Control Center and add a Mackie Control surface.'],imp:['File › Import › MIDI.','File › Import › Audio for WAVs.']},
  {id:'lmms',name:'LMMS',price:'Free, open source (MIDI only, no audio recording)',os:'Windows, macOS, Linux',url:'https://lmms.io/download',setup:['Edit › Settings › MIDI: choose your MIDI backend.','On an instrument: MIDI › Input › MiniLab 3.'],imp:['Project › Import, choose the .mid file.','Drag WAVs into the Song Editor as samples.']},
  {id:'bandlab',name:'BandLab',price:'Free',os:'Web browser, iPhone, Android',url:'https://www.bandlab.com/',setup:['Open BandLab Studio in Chrome and plug in the MiniLab: it plays the selected instrument.'],imp:['Drag the .mid and WAV files into the Studio.']},
- {id:'ardour',name:'Ardour',price:'Open source; pay what you want for ready-made downloads',os:'Windows, macOS, Linux',url:'https://ardour.org/download.html',setup:['Window › MIDI Connections: connect MiniLab 3 MIDI to your track.'],imp:['Session › Import, choose the .mid and WAV files.']}];
+ {id:'ardour',name:'Ardour',price:'Open source; pay what you want for ready-made downloads',os:'Windows, macOS, Linux',url:'https://ardour.org/download.html',setup:['Window › MIDI Connections: connect MiniLab 3 MIDI to your track.'],imp:['Session › Import, choose the .mid and WAV files.']},
+ {id:'fenderpro',name:'Fender Studio Pro',price:'Paid (formerly PreSonus Studio One)',os:'Windows, macOS',url:'https://www.fender.com/',setup:['Studio › Options › External Devices › Add › New Keyboard, then choose the MiniLab 3 ports.','Use the Arturia program on the MiniLab for MIDI Learn on knobs.'],imp:['Drag the .mid file into the arrangement: one instrument track per part.','Drag the WAVs onto audio tracks.']},
+ {id:'fenderstudio',name:'Fender Studio',price:'Free (more tracks with a free Fender account)',os:'iPhone, Android, Windows, macOS, Linux',url:'https://apps.apple.com/app/id6742413894',setup:['Mainly an audio recorder with Fender amps: great for vocals and guitar.','Plug in the MiniLab through USB-C or Apple\u2019s camera adapter if you want to try it on instrument tracks.'],imp:['Import your vocal WAVs and bounced mix as audio tracks.']},
+ {id:'protools',name:'Pro Tools Intro',price:'Free (8 audio, 8 instrument, 8 MIDI tracks)',os:'Windows, macOS',url:'https://www.avid.com/pro-tools/intro',setup:['Setup › MIDI › Input Devices: tick MiniLab 3 MIDI.','Make an Instrument track and record-enable it.'],imp:['File › Import › MIDI, choose the .mid file.','File › Import › Audio for WAVs.']},
+ {id:'mpcbeats',name:'MPC Beats',price:'Free',os:'Windows, macOS',url:'https://www.akaipro.com/mpc-beats',setup:['Preferences › MIDI/Sync: enable MiniLab 3 as an input.','The MiniLab pads play the MPC pads, the keys play the keygroup programs.'],imp:['Import the .mid file into a sequence.','Load the WAVs as samples or on the audio tracks.']},
+ {id:'audacity',name:'Audacity',price:'Free, open source (audio editor)',os:'Windows, macOS, Linux',url:'https://www.audacityteam.org/download/',setup:['Not for playing the MiniLab: use it to clean and edit your vocal recordings.'],imp:['File › Import › Audio, choose the WAVs exported from Voice or Bounce.']},
+ {id:'soundtrap',name:'Soundtrap',price:'Free plan, paid upgrades',os:'Web browser, iPhone, Android',url:'https://www.soundtrap.com/',setup:['Open the Studio in Chrome and plug in the MiniLab: the selected instrument plays.'],imp:['Drag WAV files into the Studio; import MIDI where your plan supports it.']},
+ {id:'audiotool',name:'Audiotool',price:'Free',os:'Web browser',url:'https://www.audiotool.com/',setup:['Open it in Chrome: the browser\u2019s MIDI support lets the MiniLab play its instruments.'],imp:['Drag WAV files in as samples.']},
+ {id:'serato',name:'Serato Studio',price:'Free trial, then paid',os:'Windows, macOS',url:'https://serato.com/studio',setup:['Settings › MIDI: enable the MiniLab 3; pads play drums, keys play instruments.'],imp:['Drag WAVs in as samples.']},
+ {id:'mixcraft',name:'Mixcraft',price:'Paid, free trial',os:'Windows',url:'https://acoustica.com/mixcraft',setup:['Preferences › MIDI: tick MiniLab 3 MIDI.'],imp:['File › Import MIDI.','Drag WAVs onto audio tracks.']},
+ {id:'renoise',name:'Renoise',price:'Paid, free demo',os:'Windows, macOS, Linux',url:'https://www.renoise.com/',setup:['Preferences › MIDI: set MiniLab 3 as the MIDI input.'],imp:['Load the .mid file into a song.','Drag WAVs into the instrument box as samples.']},
+ {id:'mulab',name:'MuLab',price:'Free version, paid unlimited',os:'Windows, macOS',url:'https://www.mutools.com/',setup:['Settings › MIDI In: enable MiniLab 3.'],imp:['Drag the .mid and WAV files into the composer.']},
+ {id:'ntrack',name:'n-Track Studio',price:'Free version, paid upgrades',os:'iPhone, Android, Windows, macOS',url:'https://ntrack.com/',setup:['Connect the MiniLab by USB; pick it as the MIDI input on an instrument track.'],imp:['Import the WAVs as audio tracks; import MIDI where supported.']},
+ {id:'flmobile',name:'FL Studio Mobile',price:'Paid app',os:'iPhone, iPad, Android',url:'https://apps.apple.com/app/432850619',setup:['Connect with a USB-C cable or Apple\u2019s camera adapter: it supports class compliant MIDI controllers.','Pick a channel and play it from the MiniLab.'],imp:['Load the .mid file from Files.','Import WAVs as audio clips.']},
+ {id:'cubasis',name:'Cubasis',price:'Paid app (Cubasis LE free with some hardware)',os:'iPhone, iPad, Android',url:'https://www.steinberg.net/cubasis/',setup:['Connect the MiniLab by USB; Cubasis sees it as a MIDI input.'],imp:['Media Bay › import the .mid and WAV files from Files.']},
+ {id:'logicipad',name:'Logic Pro for iPad',price:'Subscription',os:'iPad',url:'https://www.apple.com/logic-pro-for-ipad/',setup:['Connect the MiniLab by USB; it plays the selected track.'],imp:['Import the .mid file and WAVs from Files in the Browser.']},
+ {id:'koala',name:'Koala Sampler',price:'Low cost app',os:'iPhone, iPad, Android',url:'https://apps.apple.com/app/id1449584007',setup:['Settings › MIDI: map the MiniLab pads to Koala pads and the keys to keyboard mode.'],imp:['Import your vocal chops and WAVs as samples.']},
+ {id:'loopy',name:'Loopy Pro',price:'Paid app',os:'iPhone, iPad, Mac',url:'https://loopypro.com/',setup:['Settings › Control Settings: map MiniLab pads and knobs to loops and effects.'],imp:['Import WAVs as loops.']}];
 function vlq(n){const b=[n&0x7f];while((n>>=7)>0)b.unshift((n&0x7f)|0x80);return b;}
 function smfTrack(evs,name){evs.sort((a,b)=>a.tick-b.tick||a.ord-b.ord);const nb=[...new TextEncoder().encode(name.slice(0,60))];const out=[0,0xFF,0x03,...vlq(nb.length),...nb];let last=0;for(const e of evs){out.push(...vlq(Math.max(0,e.tick-last)),...e.data);last=e.tick;}out.push(0,0xFF,0x2F,0);const L=out.length;return[0x4D,0x54,0x72,0x6B,(L>>>24)&255,(L>>>16)&255,(L>>>8)&255,L&255,...out];}
 function smfFile(tracks,ppq){return new Blob([new Uint8Array([0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(tracks.length>>8)&255,tracks.length&255,(ppq>>8)&255,ppq&255,...tracks.flat()])],{type:'audio/midi'});}
@@ -1587,6 +1744,8 @@ function exportSongMidi(){const PPQ=480,tr=[tempoTrack()];const dr=drumEvents(S.
   if(tr.length===1){toast('Nothing to export yet: make a pattern or record a take');return;}download('minilab3-song.mid',smfFile(tr,PPQ));toast(`Exported ${tr.length-1} part(s) as MIDI`);}
 function exportPatternMidi(){const PPQ=480,dr=drumEvents([S.curPat],PPQ);if(!dr.length){toast('This pattern is empty');return;}download(`minilab3-pattern-${'ABCDEFGH'[S.curPat]}.mid`,smfFile([tempoTrack(),smfTrack(dr,'Pattern '+'ABCDEFGH'[S.curPat])],PPQ));}
 async function exportAudioTracks(){const au=S.tracks.filter(t=>t.type==='audio'&&sampleBuffers.get(t.sampleId));if(!au.length){toast('No vocal or audio tracks yet');return;}for(const t of au){const b=sampleBuffers.get(t.sampleId);const off=Math.max(0,(t.skip||0)+(t.nudge||0)/1000);const n=Math.max(1,Math.floor((b.duration-off)*b.sampleRate)),c=ctx.createBuffer(b.numberOfChannels,n,b.sampleRate);for(let k=0;k<b.numberOfChannels;k++)c.getChannelData(k).set(b.getChannelData(k).subarray(Math.floor(off*b.sampleRate),Math.floor(off*b.sampleRate)+n));download(t.name.replace(/\W+/g,'_')+'.wav',encodeWav(c));await new Promise(r=>setTimeout(r,400));}toast('Vocal tracks exported. Line them up at bar 1 in your DAW');}
+let dawFilter='all',dawQ='';
+const dawKind=d=>({phone:/iPhone|iPad|Android/.test(d.os),browser:/browser/i.test(d.os),computer:/Windows|macOS|Linux|Mac\b/.test(d.os),free:/^Free|free (plan|tier|version)|Included free|open source|Free,|Free \(/i.test(d.price)});
 function renderDaws(){const pn=$('#pn-daws');if(!pn)return;pn.innerHTML='';const mine=DAWS.filter(d=>S.daws.includes(d.id));
   const card2=(d,full)=>{const sel=S.daws.includes(d.id);const cb=el('input',{type:'checkbox','aria-label':'I use '+d.name});cb.checked=sel;cb.onchange=()=>{S.daws=cb.checked?[...S.daws,d.id]:S.daws.filter(x=>x!==d.id);scheduleSave();renderDaws();};
     return el('div',{class:'daw'+(sel?' mine':'')},el('div',{class:'dh'},el('b',{},d.name),el('label',{class:'muted small'},cb,' I use this')),el('div',{class:'price'},d.price+' · '+d.os),
@@ -1595,7 +1754,9 @@ function renderDaws(){const pn=$('#pn-daws');if(!pn)return;pn.innerHTML='';const
   pn.append(el('div',{class:'card'},el('h3',{},'Send to your DAW'),el('div',{class:'row'},el('button',{class:'on',onclick:exportSongMidi},'⤓ Song as MIDI (.mid)'),el('button',{onclick:exportPatternMidi},'⤓ Current pattern as MIDI'),el('button',{onclick:exportAudioTracks},'⤓ Vocal tracks as WAV'),el('button',{onclick:()=>selectTab('song',true)},'Full mix: Song › Bounce to WAV')),
     el('p',{class:'muted small'},'The MIDI file holds your tempo, the drums (on channel 10 with standard drum notes) and every take as its own track. Load your favourite sounds on those tracks in the DAW.')));
   if(mine.length)pn.append(el('div',{class:'card',style:'margin-top:12px'},el('h3',{},'My DAWs'),el('div',{class:'dawgrid'},mine.map(d=>card2(d,true)))));
-  pn.append(el('div',{class:'card',style:'margin-top:12px'},el('h3',{},mine.length?'More DAWs':'Choose your DAWs'),el('p',{class:'muted small'},'Tick the ones you use to keep their setup steps at the top. Links go to each maker’s official site; details can change, so check there.'),el('div',{class:'dawgrid'},DAWS.filter(d=>!S.daws.includes(d.id)).map(d=>card2(d,false)))));}
+  pn.append(el('div',{class:'card',style:'margin-top:12px'},el('h3',{},mine.length?'More DAWs':'Choose your DAWs'),el('p',{class:'muted small'},`${DAWS.length} DAWs and music apps. Tick the ones you use to keep their setup steps at the top. Links go to each maker\u2019s site or app store page; prices and details change, so check there.`),
+    el('div',{class:'gfilter'},...[['all','All'],['free','Free'],['phone','Phone and tablet'],['computer','Computer'],['browser','Browser']].map(([k,t])=>el('button',{class:dawFilter===k?'on':'',onclick:()=>{dawFilter=k;renderDaws();}},t)),(()=>{const q=el('input',{type:'search',placeholder:'Search',value:dawQ,'aria-label':'Search DAWs',style:'max-width:180px'});q.oninput=()=>{dawQ=q.value;const f=dawQ.toLowerCase();$$('#dawRest .daw').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(f)?'':'none');};return q;})()),
+    el('div',{class:'dawgrid',id:'dawRest'},DAWS.filter(d=>!S.daws.includes(d.id)&&(dawFilter==='all'||dawKind(d)[dawFilter])).map(d=>card2(d,false)))));}
 
 /* ============ Quest (levels) ============ */
 const LEVELS=[
