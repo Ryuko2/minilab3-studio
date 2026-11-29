@@ -33,6 +33,8 @@ To play it **from the MiniLab 3 on an iPhone**:
 | Monitor | Live, decoded MIDI monitor that names the MiniLab control each message came from |
 | Layouts | Detects phone or computer. Computer: larger controller and a Studio view with every control at once. Phone: Pads, Keys and Knobs views, bottom tab bar. Override in Settings |
 | Song | 8 drum patterns (A to H), bar by bar arrangement, recorded keyboard takes that keep their own sound, metronome, quantize, bounce to WAV |
+| Voice | Record your voice or vocals over your song, trim, pitch, reverse, Robot / Telephone / Lo-fi / Distortion / Echo / Cathedral / Choir effects, chop to pads, live voice effects |
+| Free plugins | One-click library of 38 free open-source Web Audio Modules (4 instruments, 34 effects) from webaudiomodules.com, with their own editor panels |
 | Your sounds | Upload audio to any pad, drag and drop, record samples from the microphone, play any sample across the keys |
 | Hardware sync | Optional: parameter names on the MiniLab 3 screen and pad colors (DAW program, SysEx) |
 
@@ -55,6 +57,9 @@ Computer keyboard: `A` to `;` play notes, `Z` / `X` change octave, `1` to `8` hi
 
 ## Plugins
 
+**Free plugin library**: Plugins tab › Browse free plugin library, or Install all compatible. These are open-source [Web Audio Modules](https://www.webaudiomodules.com/community) loaded from webaudiomodules.com (internet required). Instruments appear in Keys play; effects are added to FX inserts switched off, so turn on the ones you want.
+
+**Your own plugins**: 
 A plugin is a `.js` file that calls `ML3.register({...})`. See [`plugins/example-plugins.js`](plugins/example-plugins.js) for an FM synth, a bitcrusher and a chord-pads controller, and the Guide tab in the app for the full API.
 
 Plugins run with full access to the page, so only install code you trust. Browsers cannot load VST, AU or AAX plugins; record their sound in your DAW and import the audio as a sample instead.
