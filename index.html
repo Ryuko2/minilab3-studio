@@ -902,7 +902,7 @@ function applyState(st){if(!st)return;const d=defaultState();S={...d,...st,hw:{.
 const WAVE_ICONS={sawtooth:'M2 12 L12 2 L12 12 L22 2',square:'M2 12 V2 H12 V12 H22 V2',triangle:'M2 12 L7 2 L12 12 L17 2 L22 12',sine:'M2 7 C5 -1 9 -1 12 7 S19 15 22 7'};
 function ctrl(id){const p=P[id];if(!p)return el('div');const short=p.label.replace(/^.*?: /,'');
   if(p.options){const w=el('div',{class:'ctl enum','data-param':id},el('label',{title:p.label},short));
-    if(p.options.length<=6){const seg=el('div',{class:'seg',role:'radiogroup','aria-label':p.label});p.options.forEach(o=>{const b=el('button',{type:'button','data-v':o,title:o,'aria-label':o,onclick:()=>setParam(id,o)});if(WAVE_ICONS[o])b.innerHTML=`<svg viewBox="0 0 24 14"><path d="${WAVE_ICONS[o]}"/></svg>`;else b.textContent=o;seg.append(b);});w.append(seg);}
+    if(p.options.length<=4){const seg=el('div',{class:'seg',role:'radiogroup','aria-label':p.label});p.options.forEach(o=>{const b=el('button',{type:'button','data-v':o,title:o,'aria-label':o,onclick:()=>setParam(id,o)});if(WAVE_ICONS[o])b.innerHTML=`<svg viewBox="0 0 24 14"><path d="${WAVE_ICONS[o]}"/></svg>`;else b.textContent=o;seg.append(b);});w.append(seg);}
     else{const sl=el('select',{'aria-label':p.label},p.options.map(o=>el('option',{value:o},o)));sl.onchange=()=>setParam(id,sl.value);w.append(sl);}
     w.append(el('span',{class:'val'}),el('span',{class:'mapped'}));syncCtl(w,p);return w;}
   const bip=p.min<0&&p.max>0;const k=makeKnob('pk',bip);k.tabIndex=0;k.setAttribute('role','slider');k.setAttribute('aria-label',p.label);
