@@ -31,7 +31,9 @@ To play it **from the MiniLab 3 on an iPhone**:
 | Plugins | Install JavaScript instruments, effects and MIDI controller scripts. Built-in editor |
 | Recorder | Records the master output, exports WAV, sends takes back to the library as samples |
 | Monitor | Live, decoded MIDI monitor that names the MiniLab control each message came from |
-| Phone | Bottom tab bar, big 4 x 2 pads, collapsible controller, installable to the Home Screen, works offline |
+| Layouts | Detects phone or computer. Computer: larger controller and a Studio view with every control at once. Phone: Pads, Keys and Knobs views, bottom tab bar. Override in Settings |
+| Song | 8 drum patterns (A to H), bar by bar arrangement, recorded keyboard takes that keep their own sound, metronome, quantize, bounce to WAV |
+| Your sounds | Upload audio to any pad, drag and drop, record samples from the microphone, play any sample across the keys |
 | Hardware sync | Optional: parameter names on the MiniLab 3 screen and pad colors (DAW program, SysEx) |
 
 Everything autosaves in the browser. Export a project file from Settings to back up samples, plugins, mappings and patterns.
