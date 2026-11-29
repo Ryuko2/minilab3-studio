@@ -12,6 +12,11 @@ You can also download `index.html` and open it straight from your disk.
 - **Step velocity** (graph editor) under the Sequencer: drag each drum step's level.
 - **Mixer**: a strip for drums, live keys, every take and every vocal, plus master, with volume, pan, mute, solo and meters.
 
+## Synth engine and MIDI songs
+
+- **Richer synth:** 10 wave shapes (including pulse, organ, reed, vocal), unison up to 7 voices with stereo spread, sub oscillator, noise, saturation, five filter types including a 24 dB low pass, FM for bells and electric pianos, and a pitch envelope for 808 drops and zaps. The genre presets use them, so each style has its own character.
+- **Import MIDI songs:** Song › Import MIDI song, or drop a .mid file on the page. Each part becomes a take; drums play on the pads, and Real instruments downloads the matching General MIDI sound for each part. Use files you have the right to use.
+
 ## Genre packs
 
 22 genres, each with a starter beat, tempo, swing, effects, drum tuning, three built-in synth sounds (no download) and a set of real instruments to download: Trap, Hip hop (boom bap), Lo-fi, R&B / Soul, Reggaeton, Regional mexicano, Cumbia, Salsa / Latin, Pop, House, Techno, Drum & Bass, EDM, Rock, Funk / Disco, Jazz, Cinematic, Ambient, Afrobeats, Video game, Country / Folk and Classical. Find them in Sounds, or as quick chips on the Now screen on your phone.
