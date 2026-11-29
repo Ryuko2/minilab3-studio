@@ -593,16 +593,18 @@ function setParam(id,v,opt={}){const p=P[id];if(!p)return;if(!p.options)v=clamp(
 function updateParamUI(id){const p=P[id];$$(`[data-param="${id}"]`).forEach(w=>{if(w.classList.contains('ctl'))syncCtl(w,p);});updateNowRow(id);if(/^syn\.(attack|decay|sustain|release)$/.test(id))drawADSR();if(/^syn\.(cutoff|reso)$/.test(id))drawFilter();if(id==='bpm')$('#bpmBox').value=Math.round(p.value);if(id==='arp.on')refreshTransportUI();refreshHwVisualForParam(id);}
 
 /* ============ audio graph ============ */
+let driveIn,limiter,clipIn,clipper,dcBlock;
 let padsPan,padsGate,padsAn,keysPan,keysGate,keysAn;
 let ctx,instBus,keysBus,padsBus,driveNode,fxIn,dlySend,delay,dlyFb,dlyTone,revSend,convolver,toneFilter,comp,master,analyser,streamDest,kit=[],synth,sampler;
 const instruments={};const inserts=[];const controllers=[];const sampleBuffers=new Map();
 function buildGraph(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  instBus=ctx.createGain();keysBus=ctx.createGain();padsBus=ctx.createGain();
+  let lh='interactive';try{lh=localStorage.getItem('ml3-latency')||'interactive';}catch(e){}
+  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:lh});
+  instBus=ctx.createGain();instBus.gain.value=0.7;keysBus=ctx.createGain();padsBus=ctx.createGain();
   padsPan=ctx.createStereoPanner();padsGate=ctx.createGain();padsAn=ctx.createAnalyser();padsAn.fftSize=512;padsBus.connect(padsPan);padsPan.connect(padsGate);padsGate.connect(instBus);padsGate.connect(padsAn);
   keysPan=ctx.createStereoPanner();keysGate=ctx.createGain();keysAn=ctx.createAnalyser();keysAn.fftSize=512;keysBus.connect(keysPan);keysPan.connect(keysGate);keysGate.connect(instBus);keysGate.connect(keysAn);
-  driveNode=ctx.createWaveShaper();driveNode.oversample='2x';fxIn=ctx.createGain();
-  instBus.connect(driveNode);driveNode.connect(fxIn);
+  driveNode=ctx.createWaveShaper();driveNode.oversample='4x';driveIn=ctx.createGain();fxIn=ctx.createGain();
+  instBus.connect(driveIn);driveIn.connect(driveNode);driveNode.connect(fxIn);
   const sum=ctx.createGain();fxIn.connect(sum);
   dlySend=ctx.createGain();delay=ctx.createDelay(2);dlyFb=ctx.createGain();dlyTone=ctx.createBiquadFilter();dlyTone.type='lowpass';dlyTone.frequency.value=4500;
   fxIn.connect(dlySend);dlySend.connect(delay);delay.connect(dlyTone);dlyTone.connect(dlyFb);dlyFb.connect(delay);dlyTone.connect(sum);
@@ -610,15 +612,18 @@ function buildGraph(){
   toneFilter=ctx.createBiquadFilter();toneFilter.type='lowpass';toneFilter.Q.value=0.5;
   comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;comp.attack.value=0.005;comp.release.value=0.15;
   master=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=1024;streamDest=ctx.createMediaStreamDestination();
-  sum.connect(toneFilter);toneFilter.connect(comp);comp.connect(master);master.connect(analyser);analyser.connect(ctx.destination);master.connect(streamDest);
+  limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-3;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=0.001;limiter.release.value=0.08;
+  clipIn=ctx.createGain();clipIn.gain.value=0.25;clipper=ctx.createWaveShaper();clipper.oversample='2x';{const n=8192,c=new Float32Array(n);for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*4,a=Math.abs(x);c[i]=Math.sign(x)*(a<=0.7?a:0.7+0.22*Math.tanh((a-0.7)/0.22));}clipper.curve=c;}
+  dcBlock=ctx.createBiquadFilter();dcBlock.type='highpass';dcBlock.frequency.value=18;dcBlock.Q.value=0.7;
+  sum.connect(toneFilter);toneFilter.connect(comp);comp.connect(master);master.connect(dcBlock);dcBlock.connect(limiter);limiter.connect(clipIn);clipIn.connect(clipper);clipper.connect(analyser);analyser.connect(ctx.destination);clipper.connect(streamDest);
   synth=new SynthInst();synth.out.connect(keysBus);sampler=new SamplerInst();sampler.out.connect(keysBus);
   instruments.synth={name:'Synth',inst:synth};instruments.sampler={name:'Sampler',inst:sampler};
   kit=makeKit();
 }
-function setDrive(v){if(v<0.005){driveNode.curve=null;return;}const k=v*60,n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=(1+k)*x/(1+k*Math.abs(x))/(1+v*0.6);}driveNode.curve=c;}
+function setDrive(v){if(v<0.005){driveNode.curve=null;driveIn.gain.value=1;return;}driveIn.gain.value=0.5;const k=1+v*6,n=4096,c=new Float32Array(n),norm=Math.tanh(k);for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*2;c[i]=Math.tanh(k*x)/norm*(0.9-v*0.25);}driveNode.curve=c;}
 let irTimer=null;
 function regenIR(){clearTimeout(irTimer);irTimer=setTimeout(()=>{if(S.customIR)return;const sec=P['fx.revSize'].value,sr=ctx.sampleRate,len=Math.floor(sr*sec);const b=ctx.createBuffer(2,len,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const n=Math.random()*2-1;lp+=0.35*(n-lp);d[i]=(n*0.6+lp*0.4)*Math.pow(1-i/len,3);}}convolver.buffer=b;},150);}
-function rebuildInserts(){instBus.disconnect();inserts.forEach(x=>{try{x.inst.output.disconnect();}catch(e){}});let node=instBus;for(const x of inserts){if(x.bypass)continue;try{node.connect(x.inst.input);node=x.inst.output;}catch(e){console.warn(e);}}node.connect(driveNode);}
+function rebuildInserts(){instBus.disconnect();inserts.forEach(x=>{try{x.inst.output.disconnect();}catch(e){}});let node=instBus;for(const x of inserts){if(x.bypass)continue;try{node.connect(x.inst.input);node=x.inst.output;}catch(e){console.warn(e);}}node.connect(driveIn);}
 
 /* ============ instruments ============ */
 function velCurve(v){const c=P['keys.velCurve'].value;const x=v/127;return c==='Soft'?Math.pow(x,0.55):c==='Hard'?Math.pow(x,1.8):c==='Fixed'?0.8:x;}
@@ -652,7 +657,7 @@ class SynthInst{
     else if(kind==='pres'){v.filt.detune.setTargetAtTime(this.presV*this.v('syn.atAmt')*2400,now,.03);}}}
   noteOn(n,vel,t){t=Math.max(t||0,ctx.currentTime);const old=this.voices.get(n);if(old)old.release(t,0.015);
     const active=[...this.voices.values()].filter(v=>!v.released);if(active.length>=16)active.sort((a,b)=>a.start-b.start)[0].release(t,0.02);
-    const V=id=>this.v(id);const f=mtof(n),A=V('syn.attack'),D=V('syn.decay'),Su=V('syn.sustain'),glide=V('syn.glide');
+    const V=id=>this.v(id);const f=mtof(n),A=Math.max(0.003,V('syn.attack')),D=V('syn.decay'),Su=V('syn.sustain'),glide=V('syn.glide');
     const uni=clamp(Math.round(V('syn.unison')||1),1,7),spr=V('syn.spread')??20,wid=V('syn.width')??0.6,mix=V('syn.mix');
     const g1=ctx.createGain(),g2=ctx.createGain(),amp=ctx.createGain();g1.gain.value=(1-mix)/Math.sqrt(uni);g2.gain.value=mix;amp.gain.value=0;
     const ft=V('syn.ftype')||'Low pass',filt=ctx.createBiquadFilter();filt.type={'High pass':'highpass','Band pass':'bandpass','Notch':'notch'}[ft]||'lowpass';filt.Q.value=V('syn.reso');
@@ -1479,6 +1484,10 @@ function logMidi(d,fromUI){if(monPaused||!$('#monitor'))return;const st=d[0]&0xF
   const line=el('div',{},el('span',{class:'tag'},fromUI?'screen':'ch'+ch),el('span',{class:'tag',style:'color:var(--acc)'},tag||'—'),txt+hex);
   const m=$('#monitor');m.prepend(line);while(m.childNodes.length>300)m.lastChild.remove();}
 function renderSettings(){const pn=$('#pn-settings');pn.innerHTML='';const h=S.hw;
+  {let cur='interactive';try{cur=localStorage.getItem('ml3-latency')||'interactive';}catch(e){}const ls=el('select',{'aria-label':'Audio buffer'},el('option',{value:'interactive'},'Low latency (fastest response)'),el('option',{value:'balanced'},'Balanced'),el('option',{value:'playback'},'Stable (no crackles, a little more delay)'));ls.value=cur;
+   ls.onchange=()=>{try{localStorage.setItem('ml3-latency',ls.value);}catch(e){}toast('Reloading audio with the new buffer…');setTimeout(()=>location.reload(),600);};
+   pn.append(el('div',{class:'card',style:'margin-bottom:12px'},el('h3',{},'Audio quality'),el('div',{class:'row'},el('label',{class:'muted small'},'Audio buffer'),ls),
+     el('p',{class:'muted small'},`Running at ${ctx?ctx.sampleRate:'?'} Hz, output latency about ${ctx&&ctx.baseLatency!=null?Math.round((ctx.baseLatency+(ctx.outputLatency||0))*1000):'?'} ms. A safety limiter keeps the output below full scale so it never clips. If you still hear crackles on a busy song, choose Stable.`)));}
   const prof=el('select',{},el('option',{value:'user'},'Arturia / User program (knobs CC 74…)'),el('option',{value:'daw'},'DAW program (knobs CC 86…)'));prof.value=h.profile;prof.onchange=()=>{h.profile=prof.value;buildHw();scheduleSave();};
   const pch=el('select',{},el('option',{value:-1},'Any channel'),Array.from({length:16},(_,i)=>el('option',{value:i},'Channel '+(i+1))));pch.value=h.padCh;pch.onchange=()=>{h.padCh=+pch.value;scheduleSave();};
   const notes=el('div',{class:'row'},h.padNotes.map((n,i)=>{const x=el('input',{type:'number',min:0,max:127,value:n,style:'width:56px',title:'Pad '+(i+1)});x.onchange=()=>{h.padNotes[i]=clamp(+x.value|0,0,127);scheduleSave();};return x;}));
