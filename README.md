@@ -6,6 +6,18 @@ A browser workstation built around the **Arturia MiniLab 3**. It runs entirely o
 
 You can also download `index.html` and open it straight from your disk.
 
+## FL Studio style tools
+
+- **Piano roll** on every take (Song › Piano roll): draw, move, resize and delete notes, snap, a velocity lane, scale highlighting and lock, chord stamps, and Quantize, Humanize, Strum, Legato, Chop, octave and Undo tools. Ctrl+A, arrows, Delete and Ctrl+Z work too.
+- **Step velocity** (graph editor) under the Sequencer: drag each drum step's level.
+- **Mixer**: a strip for drums, live keys, every take and every vocal, plus master, with volume, pan, mute, solo and meters.
+
+## Sounds, DAWs and offline
+
+- **Sounds**: download any of the 128 General MIDI instruments from the Fluid R3 (CC BY 3.0) or Musyng Kite (CC BY-SA 3.0) soundfonts, rendered by [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts). They are stored in the browser and work offline.
+- **DAWs**: pick the DAWs you use (13 listed, with official download links and MiniLab 3 setup steps) and export your song as a multi-track MIDI file, the current pattern as MIDI, or vocal tracks as WAV.
+- **Plugins › Save all for offline** keeps every free Web Audio Module on the device.
+
 ## iPhone and iPad
 
 Safari and every other iPhone browser lack Web MIDI, so a plain browser can't hear the MiniLab. The app still runs there with its on-screen pads, keys and knobs, and you can add it to your Home Screen to use it full screen.
