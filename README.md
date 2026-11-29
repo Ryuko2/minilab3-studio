@@ -6,6 +6,17 @@ A browser workstation built around the **Arturia MiniLab 3**. It runs entirely o
 
 You can also download `index.html` and open it straight from your disk.
 
+## iPhone and iPad
+
+Safari and every other iPhone browser lack Web MIDI, so a plain browser can't hear the MiniLab. The app still runs there with its on-screen pads, keys and knobs, and you can add it to your Home Screen to use it full screen.
+
+To play it **from the MiniLab 3 on an iPhone**:
+
+1. Install a free Web MIDI browser app from the App Store, such as **MIDIWeb Browser** or **Web MIDI Browser**.
+2. Connect the MiniLab 3. On iPhone 15 or later, use a USB-C to USB-C cable. On older Lightning iPhones, use Apple's Lightning to USB 3 Camera Adapter, with a charger plugged into it if the MiniLab doesn't power on.
+3. Open https://ryuko2.github.io/minilab3-studio/ inside that app, tap **Start audio engine**, and tap the rescan button (↻) if the MiniLab isn't listed.
+4. Turn off silent mode if you hear nothing.
+
 ## What it does
 
 | Area | Features |
@@ -20,6 +31,7 @@ You can also download `index.html` and open it straight from your disk.
 | Plugins | Install JavaScript instruments, effects and MIDI controller scripts. Built-in editor |
 | Recorder | Records the master output, exports WAV, sends takes back to the library as samples |
 | Monitor | Live, decoded MIDI monitor that names the MiniLab control each message came from |
+| Phone | Bottom tab bar, big 4 x 2 pads, collapsible controller, installable to the Home Screen, works offline |
 | Hardware sync | Optional: parameter names on the MiniLab 3 screen and pad colors (DAW program, SysEx) |
 
 Everything autosaves in the browser. Export a project file from Settings to back up samples, plugins, mappings and patterns.
@@ -47,6 +59,6 @@ Plugins run with full access to the page, so only install code you trust. Browse
 
 ## Notes
 
-- Needs Web MIDI: Chrome, Edge, Opera or other Chromium browsers. Firefox works with its Web MIDI permission enabled. Safari does not support Web MIDI.
+- MIDI needs Web MIDI: Chrome, Edge, Opera, other Chromium browsers and Chrome on Android. Firefox works with its Web MIDI permission enabled. Safari and iPhone browsers need a Web MIDI browser app (see above).
 - Hardware sync uses community-documented SysEx messages, not an official Arturia spec, and may change with firmware updates.
 - Not affiliated with or endorsed by Arturia. MiniLab is a trademark of Arturia.
